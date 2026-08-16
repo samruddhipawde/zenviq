@@ -1,0 +1,530 @@
+.assistant-orb-container {
+  width: 280px;
+  height: 280px;
+
+  position: relative;
+
+  display: grid;
+  place-items: center;
+
+  margin: 18px 0 5px;
+
+  isolation: isolate;
+}
+
+/* =========================================================
+   AURA
+   ========================================================= */
+
+.orb-aura {
+  position: absolute;
+
+  border-radius: 50%;
+
+  pointer-events: none;
+
+  filter: blur(35px);
+
+  z-index: -3;
+}
+
+.aura-one {
+  width: 190px;
+  height: 190px;
+
+  background: rgba(139, 92, 246, 0.28);
+
+  animation: auraPulse 4s ease-in-out infinite;
+}
+
+.aura-two {
+  width: 135px;
+  height: 135px;
+
+  background: rgba(34, 211, 238, 0.16);
+
+  animation: auraPulseTwo 3s ease-in-out infinite;
+}
+
+/* =========================================================
+   BUBBLES
+   ========================================================= */
+
+.orb-bubbles {
+  position: absolute;
+
+  inset: 0;
+
+  pointer-events: none;
+
+  z-index: -1;
+}
+
+.bubble {
+  position: absolute;
+
+  display: block;
+
+  border-radius: 50%;
+
+  background: radial-gradient(
+    circle at 30% 25%,
+    rgba(255, 255, 255, 0.8),
+    rgba(167, 139, 250, 0.45) 35%,
+    rgba(34, 211, 238, 0.12) 75%,
+    transparent
+  );
+
+  border: 1px solid rgba(255, 255, 255, 0.13);
+
+  box-shadow:
+    0 0 12px rgba(139, 92, 246, 0.22),
+    inset 0 0 8px rgba(255, 255, 255, 0.08);
+
+  opacity: 0.65;
+
+  animation: bubbleFloat 5s ease-in-out infinite;
+}
+
+.bubble-1 {
+  width: 13px;
+  height: 13px;
+  left: 28px;
+  top: 88px;
+  animation-delay: 0s;
+}
+
+.bubble-2 {
+  width: 8px;
+  height: 8px;
+  left: 63px;
+  top: 44px;
+  animation-delay: 0.8s;
+}
+
+.bubble-3 {
+  width: 17px;
+  height: 17px;
+  right: 35px;
+  top: 70px;
+  animation-delay: 1.4s;
+}
+
+.bubble-4 {
+  width: 9px;
+  height: 9px;
+  right: 63px;
+  top: 37px;
+  animation-delay: 2s;
+}
+
+.bubble-5 {
+  width: 11px;
+  height: 11px;
+  left: 38px;
+  bottom: 63px;
+  animation-delay: 2.5s;
+}
+
+.bubble-6 {
+  width: 15px;
+  height: 15px;
+  right: 31px;
+  bottom: 72px;
+  animation-delay: 1.8s;
+}
+
+.bubble-7 {
+  width: 7px;
+  height: 7px;
+  left: 86px;
+  bottom: 34px;
+  animation-delay: 3s;
+}
+
+.bubble-8 {
+  width: 10px;
+  height: 10px;
+  right: 87px;
+  bottom: 37px;
+  animation-delay: 3.5s;
+}
+
+/* =========================================================
+   RINGS
+   ========================================================= */
+
+.orb-ring {
+  position: absolute;
+
+  border-radius: 50%;
+
+  pointer-events: none;
+
+  border: 1px solid rgba(167, 139, 250, 0.12);
+}
+
+.ring-one {
+  width: 220px;
+  height: 220px;
+
+  animation: ringRotate 12s linear infinite;
+}
+
+.ring-two {
+  width: 175px;
+  height: 175px;
+
+  border-color: rgba(103, 232, 249, 0.1);
+
+  animation: ringRotateReverse 9s linear infinite;
+}
+
+.ring-three {
+  width: 250px;
+  height: 250px;
+
+  border-color: rgba(139, 92, 246, 0.06);
+
+  animation: ringPulse 4s ease-out infinite;
+}
+
+/* =========================================================
+   MAIN ORB
+   ========================================================= */
+
+.assistant-orb {
+  width: 112px;
+  height: 112px;
+
+  position: relative;
+
+  display: grid;
+  place-items: center;
+
+  border-radius: 50%;
+
+  background:
+    radial-gradient(
+      circle at 32% 22%,
+      #f5d0fe 0%,
+      #c084fc 18%,
+      #8b5cf6 43%,
+      #5b21b6 70%,
+      #17112f 100%
+    );
+
+  border: 1px solid rgba(255, 255, 255, 0.24);
+
+  box-shadow:
+    inset 0 0 28px rgba(255, 255, 255, 0.16),
+    inset -18px -20px 35px rgba(10, 5, 30, 0.3),
+    0 0 35px rgba(139, 92, 246, 0.55),
+    0 0 90px rgba(124, 58, 237, 0.2);
+
+  animation: orbFloat 4s ease-in-out infinite;
+
+  z-index: 4;
+
+  overflow: hidden;
+
+  transition: 0.4s ease;
+}
+
+/* glass shine */
+
+.orb-shine {
+  position: absolute;
+
+  width: 55px;
+  height: 32px;
+
+  left: 20px;
+  top: 15px;
+
+  border-radius: 50%;
+
+  background: rgba(255, 255, 255, 0.22);
+
+  filter: blur(8px);
+
+  transform: rotate(-25deg);
+}
+
+/* core */
+
+.orb-core {
+  position: relative;
+
+  color: white;
+
+  font-size: 34px;
+
+  line-height: 1;
+
+  text-shadow:
+    0 0 10px white,
+    0 0 25px rgba(216, 180, 254, 0.9),
+    0 0 45px rgba(103, 232, 249, 0.45);
+
+  animation: coreFloat 3s ease-in-out infinite;
+
+  z-index: 2;
+}
+
+/* =========================================================
+   STATES
+   ========================================================= */
+
+.assistant-orb-container.listening .assistant-orb {
+  background:
+    radial-gradient(
+      circle at 32% 22%,
+      #cffafe,
+      #67e8f9 20%,
+      #22d3ee 45%,
+      #0e7490 70%,
+      #082f49
+    );
+
+  box-shadow:
+    inset 0 0 30px rgba(255, 255, 255, 0.2),
+    0 0 45px rgba(34, 211, 238, 0.7),
+    0 0 110px rgba(34, 211, 238, 0.3);
+
+  animation: listeningOrb 1.1s ease-in-out infinite;
+}
+
+.assistant-orb-container.thinking .assistant-orb {
+  animation: thinkingOrb 1.5s linear infinite;
+}
+
+.assistant-orb-container.speaking .assistant-orb {
+  background:
+    radial-gradient(
+      circle at 32% 22%,
+      #f5d0fe,
+      #e879f9 20%,
+      #c084fc 45%,
+      #7e22ce 70%,
+      #3b0764
+    );
+
+  animation: speakingOrb 0.7s ease-in-out infinite;
+}
+
+/* =========================================================
+   STATUS
+   ========================================================= */
+
+.orb-status {
+  position: absolute;
+
+  bottom: 3px;
+
+  display: flex;
+  align-items: center;
+
+  gap: 7px;
+
+  color: #737b8f;
+
+  font-size: 11px;
+
+  letter-spacing: 0.2px;
+}
+
+.status-dot {
+  width: 6px;
+  height: 6px;
+
+  border-radius: 50%;
+
+  background: #a78bfa;
+
+  box-shadow: 0 0 10px #8b5cf6;
+
+  animation: statusPulse 2s ease-in-out infinite;
+}
+
+.listening .status-dot {
+  background: #22d3ee;
+  box-shadow: 0 0 12px #22d3ee;
+}
+
+.thinking .status-dot {
+  background: #a78bfa;
+  box-shadow: 0 0 12px #8b5cf6;
+}
+
+.speaking .status-dot {
+  background: #c084fc;
+  box-shadow: 0 0 12px #c084fc;
+}
+
+/* =========================================================
+   ANIMATIONS
+   ========================================================= */
+
+@keyframes orbFloat {
+  0%,
+  100% {
+    transform: translateY(0) scale(1);
+  }
+
+  50% {
+    transform: translateY(-7px) scale(1.035);
+  }
+}
+
+@keyframes coreFloat {
+  0%,
+  100% {
+    transform: scale(1);
+  }
+
+  50% {
+    transform: scale(1.08);
+  }
+}
+
+@keyframes auraPulse {
+  0%,
+  100% {
+    transform: scale(0.85);
+    opacity: 0.45;
+  }
+
+  50% {
+    transform: scale(1.15);
+    opacity: 0.85;
+  }
+}
+
+@keyframes auraPulseTwo {
+  0%,
+  100% {
+    transform: scale(0.8);
+    opacity: 0.3;
+  }
+
+  50% {
+    transform: scale(1.3);
+    opacity: 0.7;
+  }
+}
+
+@keyframes bubbleFloat {
+  0%,
+  100% {
+    transform: translateY(0) scale(1);
+    opacity: 0.45;
+  }
+
+  50% {
+    transform: translateY(-13px) scale(1.15);
+    opacity: 0.9;
+  }
+}
+
+@keyframes ringRotate {
+  from {
+    transform: rotate(0deg);
+  }
+
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+@keyframes ringRotateReverse {
+  from {
+    transform: rotate(360deg);
+  }
+
+  to {
+    transform: rotate(0deg);
+  }
+}
+
+@keyframes ringPulse {
+  0% {
+    transform: scale(0.85);
+    opacity: 0;
+  }
+
+  35% {
+    opacity: 0.8;
+  }
+
+  100% {
+    transform: scale(1.1);
+    opacity: 0;
+  }
+}
+
+@keyframes listeningOrb {
+  0%,
+  100% {
+    transform: scale(1);
+  }
+
+  50% {
+    transform: scale(1.09);
+  }
+}
+
+@keyframes thinkingOrb {
+  0% {
+    transform: rotate(0deg) scale(1);
+  }
+
+  50% {
+    transform: rotate(180deg) scale(1.05);
+  }
+
+  100% {
+    transform: rotate(360deg) scale(1);
+  }
+}
+
+@keyframes speakingOrb {
+  0%,
+  100% {
+    transform: scale(1);
+  }
+
+  25% {
+    transform: scale(1.08);
+  }
+
+  50% {
+    transform: scale(1.02);
+  }
+
+  75% {
+    transform: scale(1.1);
+  }
+}
+
+@keyframes statusPulse {
+  0%,
+  100% {
+    opacity: 0.55;
+  }
+
+  50% {
+    opacity: 1;
+  }
+}
+
+/* =========================================================
+   MOBILE
+   ========================================================= */
+
+@media (max-width: 600px) {
+  .assistant-orb-container {
+    transform: scale(0.82);
+    margin: 0 0 -10px;
+  }
+}

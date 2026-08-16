@@ -1,0 +1,112 @@
+.page-container {
+  min-height: 100vh;
+  padding: 42px;
+  color: #ffffff;
+}
+
+.page-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  margin-bottom: 35px;
+}
+
+.page-eyebrow {
+  font-size: 11px;
+  letter-spacing: 2px;
+  opacity: 0.5;
+}
+
+.page-header h1 {
+  margin: 8px 0;
+  font-size: 32px;
+  font-weight: 600;
+}
+
+.page-header p {
+  margin: 0;
+  opacity: 0.55;
+}
+
+.primary-btn {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  border: none;
+  border-radius: 12px;
+  padding: 12px 17px;
+  cursor: pointer;
+  color: white;
+  background: rgba(255, 255, 255, 0.08);
+  border: 1px solid rgba(255, 255, 255, 0.1);
+}
+
+.primary-btn:hover {
+  background: rgba(255, 255, 255, 0.13);
+}
+
+.conversation-list {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  max-width: 850px;
+}
+
+.conversation-card {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  padding: 18px;
+  border-radius: 16px;
+  background: rgba(255, 255, 255, 0.035);
+  border: 1px solid rgba(255, 255, 255, 0.07);
+  transition: 0.2s ease;
+}
+
+.conversation-card:hover {
+  background: rgba(255, 255, 255, 0.06);
+  transform: translateY(-1px);
+}
+
+.conversation-icon {
+  width: 42px;
+  height: 42px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 12px;
+  background: rgba(255, 255, 255, 0.07);
+}
+
+.conversation-content {
+  flex: 1;
+}
+
+.conversation-content h3 {
+  margin: 0 0 5px;
+  font-size: 15px;
+}
+
+.conversation-content p {
+  margin: 0 0 6px;
+  font-size: 13px;
+  opacity: 0.55;
+}
+
+.conversation-content span {
+  font-size: 11px;
+  opacity: 0.35;
+}
+
+.icon-btn {
+  border: none;
+  background: transparent;
+  color: white;
+  opacity: 0.35;
+  cursor: pointer;
+  padding: 8px;
+}
+
+.icon-btn:hover {
+  opacity: 0.8;
+}

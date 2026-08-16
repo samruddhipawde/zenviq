@@ -1,0 +1,141 @@
+.chat-container {
+  width: 100%;
+  max-width: 850px;
+
+  margin: 30px auto 0;
+
+  display: flex;
+  flex-direction: column;
+
+  gap: 18px;
+}
+
+.chat-message {
+  width: 100%;
+
+  display: flex;
+  align-items: flex-end;
+
+  gap: 9px;
+
+  animation: messageAppear 0.25s ease-out;
+}
+
+.chat-message.user {
+  justify-content: flex-end;
+}
+
+.chat-message.assistant {
+  justify-content: flex-start;
+}
+
+.message-avatar {
+  width: 30px;
+  height: 30px;
+
+  flex-shrink: 0;
+
+  display: grid;
+  place-items: center;
+
+  border-radius: 10px;
+
+  margin-bottom: 2px;
+}
+
+.zenviq-avatar {
+  color: #ddd6fe;
+
+  background:
+    linear-gradient(
+      135deg,
+      rgba(139, 92, 246, 0.25),
+      rgba(34, 211, 238, 0.1)
+    );
+
+  border: 1px solid rgba(167, 139, 250, 0.16);
+}
+
+.user-message-avatar {
+  color: white;
+
+  background:
+    linear-gradient(
+      135deg,
+      #8b5cf6,
+      #6d28d9
+    );
+}
+
+.chat-message-content {
+  max-width: 75%;
+
+  padding: 13px 17px;
+
+  border-radius: 17px;
+
+  font-size: 14px;
+
+  line-height: 1.65;
+
+  white-space: pre-wrap;
+
+  word-break: break-word;
+}
+
+.chat-message.user
+.chat-message-content {
+  background:
+    linear-gradient(
+      135deg,
+      #191f2d,
+      #141925
+    );
+
+  border: 1px solid #293244;
+
+  color: #f5f7fb;
+
+  border-bottom-right-radius: 5px;
+}
+
+.chat-message.assistant
+.chat-message-content {
+  background:
+    rgba(255, 255, 255, 0.035);
+
+  border: 1px solid rgba(255, 255, 255, 0.07);
+
+  color: #d9dfeb;
+
+  border-bottom-left-radius: 5px;
+}
+
+@keyframes messageAppear {
+  from {
+    opacity: 0;
+
+    transform:
+      translateY(7px);
+  }
+
+  to {
+    opacity: 1;
+
+    transform:
+      translateY(0);
+  }
+}
+
+@media (max-width: 700px) {
+  .chat-message-content {
+    max-width: 82%;
+
+    font-size: 13px;
+  }
+
+  .message-avatar {
+    width: 27px;
+    height: 27px;
+  }
+}
