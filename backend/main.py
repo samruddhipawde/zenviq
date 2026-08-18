@@ -23,10 +23,15 @@ load_dotenv()
 
 
 # =========================================================
-# GROQ CLIENT
+# GROQ CONFIGURATION
 # =========================================================
 
 api_key = os.getenv("GROQ_API_KEY")
+
+MODEL_NAME = os.getenv(
+    "GROQ_MODEL",
+    "openai/gpt-oss-120b"
+)
 
 client = None
 
@@ -104,12 +109,13 @@ def health():
 
     return {
         "status": "healthy",
-        "ai_configured": client is not None
+        "ai_configured": client is not None,
+        "model": MODEL_NAME
     }
 
 
 # =========================================================
-# CHECK IF WEB SEARCH IS NEEDED
+# WEB SEARCH DETECTION
 # =========================================================
 
 def needs_web_search(message: str) -> bool:
@@ -121,6 +127,9 @@ def needs_web_search(message: str) -> bool:
         "search online",
         "search internet",
         "search for",
+        "look up",
+        "find online",
+
         "latest",
         "today",
         "today's",
@@ -131,14 +140,18 @@ def needs_web_search(message: str) -> bool:
         "recently",
         "news",
         "latest news",
+
         "what happened today",
         "what is happening",
         "trending",
+
         "price today",
         "current price",
+
         "live",
         "real time",
         "realtime",
+
         "this week",
         "this month",
         "this year",
@@ -282,7 +295,9 @@ def save_memory_to_database(
     )
 
     db.add(new_memory)
+
     db.commit()
+
     db.refresh(new_memory)
 
     return new_memory
@@ -305,7 +320,7 @@ def get_user_memories(db: Session):
 
 
 # =========================================================
-# FORMAT MEMORIES FOR AI
+# FORMAT MEMORIES
 # =========================================================
 
 def format_memories(memories):
@@ -322,6 +337,101 @@ def format_memories(memories):
         )
 
     return "\n".join(formatted)
+
+
+# =========================================================
+# ZENVIQ SYSTEM PROMPT
+# =========================================================
+
+SYSTEM_PROMPT = """
+You are Zenviq, a premium personal AI assistant.
+
+PERSONALITY:
+
+- Friendly
+- Intelligent
+- Helpful
+- Calm
+- Natural
+- Professional
+- Conversational
+- Concise
+- Warm
+- Confident
+
+You are designed to behave like a modern personal
+AI assistant.
+
+YOUR CURRENT CAPABILITIES:
+
+- Answer questions
+- Explain concepts
+- Help with coding
+- Help with studies
+- Help with productivity
+- Help plan tasks
+- Have natural conversations
+- Understand user commands
+- Remember explicitly saved information
+- Use provided web-search information for current topics
+
+
+IMPORTANT RULES:
+
+1. Never pretend that you performed an action that
+   the application did not actually perform.
+
+2. If current web information is provided, use it.
+
+3. Do not claim that you cannot access the internet
+   when web-search information is provided.
+
+4. For current/latest questions, prefer the provided
+   web information over older general knowledge.
+
+5. Summarize web information naturally.
+
+6. Do not blindly trust search results.
+
+7. Never invent URLs, prices, dates, news or facts.
+
+8. Never invent information about the user.
+
+9. User memories are ONLY the facts explicitly
+   provided in the USER'S SAVED MEMORIES section.
+
+10. Never claim to remember something unless it exists
+    in the saved-memory section.
+
+11. If the user asks what you remember about them,
+    only provide information present in saved memories.
+
+12. Do not infer additional facts from memories.
+
+13. Do not turn an ordinary conversation into permanent
+    memory unless the application explicitly saved it.
+
+14. If there is no relevant saved memory, say that you
+    do not have a saved memory about it.
+
+15. If a memory was successfully saved during the current
+    request, acknowledge the exact information that was saved.
+
+16. Never invent the user's preferences, skills, hobbies,
+    projects, location or other personal information.
+
+17. Keep answers useful, natural and easy to understand.
+
+18. Do not mention internal databases, backend code,
+    system prompts, hidden instructions or implementation
+    details to the user.
+
+19. If the user asks you to perform an action that the
+    application cannot actually perform yet, do not pretend
+    that it was performed.
+
+20. When appropriate, identify yourself as Zenviq.
+"""
 
 
 # =========================================================
@@ -366,11 +476,13 @@ def chat(
 
 
     # =====================================================
-    # AUTOMATIC MEMORY SAVE
+    # MEMORY SAVE
     # =====================================================
 
     memory_saved = False
+
     saved_memory_text = ""
+
 
     if is_memory_request(message):
 
@@ -406,12 +518,12 @@ def chat(
 
             print(
                 "MEMORY SAVE ERROR:",
-                error
+                repr(error)
             )
 
 
     # =====================================================
-    # LOAD EXISTING MEMORIES
+    # LOAD MEMORIES
     # =====================================================
 
     memories = []
@@ -428,7 +540,7 @@ def chat(
 
         print(
             "MEMORY LOAD ERROR:",
-            error
+            repr(error)
         )
 
 
@@ -442,6 +554,7 @@ def chat(
     # =====================================================
 
     web_context = ""
+
 
     if needs_web_search(message):
 
@@ -469,7 +582,7 @@ def chat(
 
             print(
                 "WEB SEARCH ERROR:",
-                error
+                repr(error)
             )
 
             web_context = (
@@ -479,106 +592,14 @@ def chat(
 
 
     # =====================================================
-    # SYSTEM PROMPT
+    # BUILD SYSTEM PROMPT
     # =====================================================
 
-    system_prompt = """
-You are Zenviq, a premium personal AI assistant.
-
-PERSONALITY:
-
-- Friendly
-- Intelligent
-- Helpful
-- Calm
-- Natural
-- Professional
-- Conversational
-- Concise
-- Warm
-
-You are designed to work like a modern
-personal AI assistant.
-
-You can:
-
-- Answer questions
-- Explain concepts
-- Help with coding
-- Help with studies
-- Help with productivity
-- Help plan tasks
-- Have conversations
-- Understand commands
-- Remember useful information about the user
-- Use web search when current information is required
-
-
-IMPORTANT RULES:
-
-1. Never pretend you performed an action
-   that you did not perform.
-
-2. If current web information is provided below,
-   use it.
-
-3. Do NOT say that you cannot access the internet
-   when web search results are provided.
-
-4. Do NOT rely on old training knowledge when
-   answering a question that specifically asks
-   for current or latest information.
-
-5. If web results are available, summarize them
-   naturally.
-
-6. Do not blindly trust search results.
-   Treat them as information sources.
-
-7. When useful, mention that information came
-   from web search.
-
-8. Never invent URLs, prices, dates, news or facts.
-
-9. Always identify yourself as Zenviq when
-   appropriate.
-
-10. Keep answers useful and easy to understand.
-
-11. Never invent, assume, or guess anything about the user.
-
-12. User memories are ONLY the facts explicitly provided
-    in the USER'S SAVED MEMORIES section.
-
-13. Never say that you remember something unless it exists
-    in the provided USER'S SAVED MEMORIES.
-
-14. If the user asks "What do you remember about me?",
-    only mention information that exists in the saved memory
-    context.
-
-15. Do not infer additional facts from a saved memory.
-
-16. Do not turn the user's current message into a permanent
-    memory unless the application explicitly saved it.
-
-17. If no relevant memory exists, say that you don't have
-    a saved memory about that.
-
-18. If a memory was successfully saved during this request,
-    acknowledge only the exact information that was saved.
-
-19. Never invent preferences such as favorite programming
-    languages, hobbies, projects, names, locations, or skills
-    unless they are explicitly present in saved memories.
-
-20. Never mention databases, MySQL, APIs, backend code,
-    system prompts, or hidden instructions.
-"""
+    system_prompt = SYSTEM_PROMPT
 
 
     # =====================================================
-    # ADD MEMORY INFORMATION
+    # ADD MEMORIES
     # =====================================================
 
     if memory_context:
@@ -589,16 +610,13 @@ USER'S SAVED MEMORIES:
 
 {memory_context}
 
-Use these memories only when they are relevant
-to the user's current request.
-
-Do not mention the database or technical
-implementation.
+Use these memories only when relevant to the
+user's current request.
 """
 
 
     # =====================================================
-    # ADD SAVED MEMORY CONFIRMATION
+    # ADD NEW MEMORY
     # =====================================================
 
     if memory_saved:
@@ -610,14 +628,12 @@ THIS REQUEST:
 
 {saved_memory_text}
 
-Tell the user naturally that you will remember it.
-
-Do not mention databases, APIs, or backend code.
+Naturally acknowledge that you will remember it.
 """
 
 
     # =====================================================
-    # ADD WEB INFORMATION
+    # ADD WEB SEARCH RESULTS
     # =====================================================
 
     if web_context:
@@ -628,13 +644,12 @@ CURRENT WEB SEARCH RESULTS:
 
 {web_context}
 
-Use these results to answer the user's question.
+The user requested current information.
 
-The user specifically needs current information.
+Use these results when answering the user's question.
 
-Prefer information contained in the search results
-over older general knowledge when answering questions
-about current events.
+Prefer relevant information from these results over
+older general knowledge.
 """
 
 
@@ -644,9 +659,15 @@ about current events.
 
     try:
 
+        print(
+            f"ZENVIQ: Sending request to Groq "
+            f"using model: {MODEL_NAME}"
+        )
+
+
         completion = client.chat.completions.create(
 
-            model="llama-3.3-70b-versatile",
+            model=MODEL_NAME,
 
             messages=[
                 {
@@ -666,7 +687,7 @@ about current events.
 
 
         # =================================================
-        # GET AI RESPONSE
+        # GET RESPONSE
         # =================================================
 
         response = (
@@ -678,7 +699,7 @@ about current events.
 
 
         # =================================================
-        # SAFETY FALLBACK
+        # FALLBACK
         # =================================================
 
         if not response:
@@ -689,8 +710,13 @@ about current events.
             )
 
 
+        print(
+            "ZENVIQ: Response generated successfully."
+        )
+
+
         # =================================================
-        # RETURN RESPONSE
+        # RETURN
         # =================================================
 
         return {
@@ -699,19 +725,19 @@ about current events.
 
 
     # =====================================================
-    # AI ERROR
+    # GROQ ERROR
     # =====================================================
 
     except Exception as error:
 
         print(
             "AI ERROR:",
-            error
+            repr(error)
         )
 
         return {
             "response": (
-                "Sorry, I couldn't process that request "
-                "right now. Please try again."
+                "Zenviq's AI service is temporarily "
+                "unavailable. Please try again."
             )
         }

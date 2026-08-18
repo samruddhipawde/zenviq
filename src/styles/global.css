@@ -4,6 +4,7 @@
 
 html {
   min-height: 100%;
+  background: #06070d;
 }
 
 body {
@@ -12,7 +13,13 @@ body {
   min-width: 320px;
   min-height: 100vh;
 
-  background: #070910;
+  background:
+    radial-gradient(
+      circle at 50% 0%,
+      rgba(124, 58, 237, 0.08),
+      transparent 32%
+    ),
+    #06070d;
 
   color: #f5f7fb;
 
@@ -29,15 +36,29 @@ body {
   -moz-osx-font-smoothing: grayscale;
 }
 
+body,
 button,
 input,
 textarea,
 select {
-  font: inherit;
+  font-family: inherit;
 }
 
 button {
-  user-select: none;
+  border: 0;
+  outline: none;
+}
+
+button:focus-visible,
+input:focus-visible,
+textarea:focus-visible {
+  outline: 2px solid rgba(139, 92, 246, 0.55);
+  outline-offset: 2px;
+}
+
+input,
+textarea {
+  outline: none;
 }
 
 a {
@@ -47,6 +68,11 @@ a {
 
 #root {
   min-height: 100vh;
+}
+
+::selection {
+  background: rgba(139, 92, 246, 0.35);
+  color: #ffffff;
 }
 
 ::-webkit-scrollbar {
@@ -60,18 +86,11 @@ a {
 
 ::-webkit-scrollbar-thumb {
   background: rgba(148, 163, 184, 0.14);
-
   border-radius: 999px;
 }
 
 ::-webkit-scrollbar-thumb:hover {
   background: rgba(148, 163, 184, 0.25);
-}
-
-::selection {
-  background: rgba(139, 92, 246, 0.35);
-
-  color: white;
 }
 
 @media (prefers-reduced-motion: reduce) {

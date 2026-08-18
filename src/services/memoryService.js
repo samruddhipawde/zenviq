@@ -8,57 +8,104 @@ export async function getMemories() {
   try {
     const response = await api.get("/memory/");
 
-    return response.data.memories || [];
+    return response.data?.memories || [];
   } catch (error) {
-    console.error("GET MEMORIES ERROR:", error);
-    throw new Error("Unable to load memories.");
+    console.error(
+      "ZENVIQ GET MEMORIES ERROR:",
+      error
+    );
+
+    throw new Error(
+      error?.response?.data?.detail ||
+        "Unable to load memories."
+    );
   }
 }
-
 
 // =========================================================
 // SAVE MEMORY
 // =========================================================
 
 export async function saveMemory(content) {
-  try {
-    const response = await api.post("/memory/", {
-      content: content,
-    });
+  const text = String(content || "").trim();
 
-    return response.data.memory;
+  if (!text) {
+    throw new Error(
+      "Memory content cannot be empty."
+    );
+  }
+
+  try {
+    const response = await api.post(
+      "/memory/",
+      {
+        content: text,
+      }
+    );
+
+    return (
+      response.data?.memory ||
+      response.data
+    );
   } catch (error) {
-    console.error("SAVE MEMORY ERROR:", error);
-    throw new Error("Unable to save memory.");
+    console.error(
+      "ZENVIQ SAVE MEMORY ERROR:",
+      error
+    );
+
+    throw new Error(
+      error?.response?.data?.detail ||
+        "Unable to save memory."
+    );
   }
 }
-
 
 // =========================================================
 // SEARCH MEMORIES
 // =========================================================
 
 export async function searchMemories(query) {
-  try {
-    const response = await api.get("/memory/search", {
-      params: {
-        q: query,
-      },
-    });
+  const text = String(query || "").trim();
 
-    return response.data.memories || [];
+  if (!text) {
+    return getMemories();
+  }
+
+  try {
+    const response = await api.get(
+      "/memory/search",
+      {
+        params: {
+          q: text,
+        },
+      }
+    );
+
+    return response.data?.memories || [];
   } catch (error) {
-    console.error("SEARCH MEMORIES ERROR:", error);
-    throw new Error("Unable to search memories.");
+    console.error(
+      "ZENVIQ SEARCH MEMORIES ERROR:",
+      error
+    );
+
+    throw new Error(
+      error?.response?.data?.detail ||
+        "Unable to search memories."
+    );
   }
 }
-
 
 // =========================================================
 // DELETE MEMORY
 // =========================================================
 
 export async function deleteMemory(memoryId) {
+  if (!memoryId) {
+    throw new Error(
+      "Memory ID is required."
+    );
+  }
+
   try {
     const response = await api.delete(
       `/memory/${memoryId}`
@@ -66,7 +113,14 @@ export async function deleteMemory(memoryId) {
 
     return response.data;
   } catch (error) {
-    console.error("DELETE MEMORY ERROR:", error);
-    throw new Error("Unable to delete memory.");
+    console.error(
+      "ZENVIQ DELETE MEMORY ERROR:",
+      error
+    );
+
+    throw new Error(
+      error?.response?.data?.detail ||
+        "Unable to delete memory."
+    );
   }
 }

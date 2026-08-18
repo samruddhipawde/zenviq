@@ -1,4 +1,5 @@
-import { useState, useRef, useEffect } from "react";
+import { useEffect, useRef, useState } from "react";
+
 import {
   Send,
   Mic,
@@ -6,105 +7,149 @@ import {
   Square,
 } from "lucide-react";
 
+import {
+  startListening,
+  stopListening,
+  isSpeechRecognitionSupported,
+} from "../../services/voiceService";
+
 import "./ChatInput.css";
 
-function ChatInput({ onSend, disabled = false }) {
+function ChatInput({
+  onSend,
+  disabled = false,
+  inputRef: externalInputRef,
+  onListeningChange,
+}) {
   const [value, setValue] = useState("");
   const [listening, setListening] = useState(false);
 
-  const inputRef = useRef(null);
-  const recognitionRef = useRef(null);
+  const internalInputRef = useRef(null);
+
+  const inputRef =
+    externalInputRef || internalInputRef;
+
+  // =========================================================
+  // SYNC LISTENING STATE WITH HOME
+  // =========================================================
 
   useEffect(() => {
-    if (!("webkitSpeechRecognition" in window) &&
-        !("SpeechRecognition" in window)) {
-      return;
-    }
+    onListeningChange?.(listening);
+  }, [listening, onListeningChange]);
 
-    const SpeechRecognition =
-      window.SpeechRecognition ||
-      window.webkitSpeechRecognition;
+  // =========================================================
+  // CLEANUP VOICE RECOGNITION
+  // =========================================================
 
-    const recognition = new SpeechRecognition();
-
-    recognition.continuous = false;
-    recognition.interimResults = true;
-    recognition.lang = "en-IN";
-
-    recognition.onstart = () => {
-      setListening(true);
-    };
-
-    recognition.onresult = (event) => {
-      let transcript = "";
-
-      for (
-        let i = event.resultIndex;
-        i < event.results.length;
-        i++
-      ) {
-        transcript += event.results[i][0].transcript;
-      }
-
-      setValue(transcript);
-    };
-
-    recognition.onerror = () => {
-      setListening(false);
-    };
-
-    recognition.onend = () => {
-      setListening(false);
-    };
-
-    recognitionRef.current = recognition;
-
+  useEffect(() => {
     return () => {
-      recognition.stop();
+      stopListening();
     };
   }, []);
+
+  // =========================================================
+  // SEND MESSAGE
+  // =========================================================
 
   const handleSubmit = () => {
     const text = value.trim();
 
-    if (!text || disabled) return;
+    if (!text || disabled) {
+      return;
+    }
 
-    onSend(text);
+    onSend?.(text);
+
     setValue("");
 
     setTimeout(() => {
-      inputRef.current?.focus();
+      inputRef.current?.focus?.();
     }, 50);
   };
 
+  // =========================================================
+  // ENTER KEY
+  // =========================================================
+
   const handleKeyDown = (event) => {
-    if (event.key === "Enter" && !event.shiftKey) {
+    if (
+      event.key === "Enter" &&
+      !event.shiftKey
+    ) {
       event.preventDefault();
+
       handleSubmit();
     }
   };
 
+  // =========================================================
+  // VOICE INPUT
+  // =========================================================
+
   const toggleListening = () => {
-    if (!recognitionRef.current) {
+    // Stop current listening session
+    if (listening) {
+      stopListening();
+
+      setListening(false);
+
+      return;
+    }
+
+    // Check browser support
+    if (!isSpeechRecognitionSupported()) {
       alert(
         "Voice recognition is not supported by this browser."
       );
+
       return;
     }
 
-    if (listening) {
-      recognitionRef.current.stop();
-      return;
-    }
-
+    // Clear previous text
     setValue("");
 
-    try {
-      recognitionRef.current.start();
-    } catch (error) {
-      console.error(error);
-    }
+    // Start listening
+    startListening({
+      onStart: () => {
+        setListening(true);
+      },
+
+      onResult: (transcript) => {
+        setValue(transcript);
+      },
+
+      onError: (error) => {
+        console.error(
+          "ZENVIQ VOICE ERROR:",
+          error
+        );
+
+        setListening(false);
+      },
+
+      onEnd: () => {
+        setListening(false);
+
+        setTimeout(() => {
+          inputRef.current?.focus?.();
+        }, 50);
+      },
+    });
   };
+
+  // =========================================================
+  // ATTACHMENT
+  // =========================================================
+
+  const handleAttachment = () => {
+    console.log(
+      "ZENVIQ ATTACHMENT: Coming next."
+    );
+  };
+
+  // =========================================================
+  // RENDER
+  // =========================================================
 
   return (
     <div className="chat-input-wrapper">
@@ -115,17 +160,19 @@ function ChatInput({ onSend, disabled = false }) {
         }`}
       >
 
+        {/* ATTACHMENT */}
+
         <button
           type="button"
           className="input-tool"
           title="Attach file"
           disabled={disabled}
-          onClick={() => {
-            console.log("Attachment support coming next.");
-          }}
+          onClick={handleAttachment}
         >
           <Paperclip size={18} />
         </button>
+
+        {/* TEXT INPUT */}
 
         <textarea
           ref={inputRef}
@@ -137,11 +184,13 @@ function ChatInput({ onSend, disabled = false }) {
               ? "Listening to you..."
               : "Ask Zenviq anything..."
           }
-          onChange={(event) =>
-            setValue(event.target.value)
-          }
+          onChange={(event) => {
+            setValue(event.target.value);
+          }}
           onKeyDown={handleKeyDown}
         />
+
+        {/* VOICE */}
 
         <button
           type="button"
@@ -163,12 +212,15 @@ function ChatInput({ onSend, disabled = false }) {
           )}
         </button>
 
+        {/* SEND */}
+
         <button
           type="button"
           className="send-button"
           title="Send message"
           disabled={
-            disabled || !value.trim()
+            disabled ||
+            !value.trim()
           }
           onClick={handleSubmit}
         >
@@ -177,7 +229,10 @@ function ChatInput({ onSend, disabled = false }) {
 
       </div>
 
+      {/* FOOTER */}
+
       <div className="input-footer">
+
         <span>
           Zenviq can make mistakes. Verify important information.
         </span>
@@ -185,6 +240,7 @@ function ChatInput({ onSend, disabled = false }) {
         <span className="input-shortcut">
           ENTER ↵
         </span>
+
       </div>
 
     </div>
